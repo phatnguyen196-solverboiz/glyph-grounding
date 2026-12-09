@@ -1,0 +1,429 @@
+{
+  "run": {
+    "format": 1,
+    "config": {
+      "seed": 2077,
+      "updates_per_arm": 300,
+      "training_boards": 900,
+      "boards_per_update": 32,
+      "queries_per_sampled_board": 4
+    },
+    "torch_version": "2.14.1+cpu",
+    "train_seconds": {
+      "late": 4.27,
+      "target_only": 4.86,
+      "anchor_aux": 6.1
+    },
+    "parameters": {
+      "late": 34888,
+      "target_only": 6792,
+      "anchor_aux": 6792
+    },
+    "history": {
+      "late": [
+        {
+          "update": 50,
+          "mean_loss": 2.381307
+        },
+        {
+          "update": 100,
+          "mean_loss": 1.340149
+        },
+        {
+          "update": 150,
+          "mean_loss": 0.851451
+        },
+        {
+          "update": 200,
+          "mean_loss": 0.494608
+        },
+        {
+          "update": 250,
+          "mean_loss": 0.280459
+        },
+        {
+          "update": 300,
+          "mean_loss": 0.167297
+        }
+      ],
+      "target_only": [
+        {
+          "update": 50,
+          "mean_loss": 2.338565
+        },
+        {
+          "update": 100,
+          "mean_loss": 1.856448
+        },
+        {
+          "update": 150,
+          "mean_loss": 1.705415
+        },
+        {
+          "update": 200,
+          "mean_loss": 1.644546
+        },
+        {
+          "update": 250,
+          "mean_loss": 1.634772
+        },
+        {
+          "update": 300,
+          "mean_loss": 1.60744
+        }
+      ],
+      "anchor_aux": [
+        {
+          "update": 50,
+          "mean_loss": 2.606338
+        },
+        {
+          "update": 100,
+          "mean_loss": 0.24651
+        },
+        {
+          "update": 150,
+          "mean_loss": 0.0316
+        },
+        {
+          "update": 200,
+          "mean_loss": 0.016173
+        },
+        {
+          "update": 250,
+          "mean_loss": 0.010318
+        },
+        {
+          "update": 300,
+          "mean_loss": 0.007407
+        }
+      ]
+    }
+  },
+  "splits": {
+    "seen": {
+      "board_count": 192,
+      "methods": {
+        "late": {
+          "target_accuracy": {
+            "correct": 1329,
+            "total": 1536
+          },
+          "anchor_accuracy": {
+            "correct": 1536,
+            "total": 1536
+          },
+          "opposite_direction_joint": {
+            "correct": 623,
+            "total": 768
+          },
+          "different_anchor_joint": {
+            "correct": 564,
+            "total": 768
+          },
+          "whole_board_accuracy": {
+            "correct": 111,
+            "total": 192
+          },
+          "swapped_accuracy": {
+            "correct": 1367,
+            "total": 1536
+          },
+          "swap_joint_fidelity": {
+            "correct": 1188,
+            "total": 1536
+          },
+          "mean_target_nll": 0.387455,
+          "by_direction": {
+            "north": {
+              "correct": 335,
+              "total": 384
+            },
+            "east": {
+              "correct": 325,
+              "total": 384
+            },
+            "south": {
+              "correct": 330,
+              "total": 384
+            },
+            "west": {
+              "correct": 339,
+              "total": 384
+            }
+          }
+        },
+        "target_only": {
+          "target_accuracy": {
+            "correct": 419,
+            "total": 1536
+          },
+          "anchor_accuracy": {
+            "correct": 0,
+            "total": 1536
+          },
+          "opposite_direction_joint": {
+            "correct": 158,
+            "total": 768
+          },
+          "different_anchor_joint": {
+            "correct": 52,
+            "total": 768
+          },
+          "whole_board_accuracy": {
+            "correct": 5,
+            "total": 192
+          },
+          "swapped_accuracy": {
+            "correct": 411,
+            "total": 1536
+          },
+          "swap_joint_fidelity": {
+            "correct": 24,
+            "total": 1536
+          },
+          "mean_target_nll": 1.689915,
+          "by_direction": {
+            "north": {
+              "correct": 108,
+              "total": 384
+            },
+            "east": {
+              "correct": 103,
+              "total": 384
+            },
+            "south": {
+              "correct": 105,
+              "total": 384
+            },
+            "west": {
+              "correct": 103,
+              "total": 384
+            }
+          },
+          "oracle_anchor_target_accuracy": {
+            "correct": 0,
+            "total": 1536
+          },
+          "oracle_anchor_target_nll": 11.686595
+        },
+        "anchor_aux": {
+          "target_accuracy": {
+            "correct": 1536,
+            "total": 1536
+          },
+          "anchor_accuracy": {
+            "correct": 1536,
+            "total": 1536
+          },
+          "opposite_direction_joint": {
+            "correct": 768,
+            "total": 768
+          },
+          "different_anchor_joint": {
+            "correct": 768,
+            "total": 768
+          },
+          "whole_board_accuracy": {
+            "correct": 192,
+            "total": 192
+          },
+          "swapped_accuracy": {
+            "correct": 1536,
+            "total": 1536
+          },
+          "swap_joint_fidelity": {
+            "correct": 1536,
+            "total": 1536
+          },
+          "mean_target_nll": 0.006023,
+          "by_direction": {
+            "north": {
+              "correct": 384,
+              "total": 384
+            },
+            "east": {
+              "correct": 384,
+              "total": 384
+            },
+            "south": {
+              "correct": 384,
+              "total": 384
+            },
+            "west": {
+              "correct": 384,
+              "total": 384
+            }
+          },
+          "oracle_anchor_target_accuracy": {
+            "correct": 1536,
+            "total": 1536
+          },
+          "oracle_anchor_target_nll": 0.00465
+        }
+      }
+    },
+    "unseen": {
+      "board_count": 192,
+      "methods": {
+        "late": {
+          "target_accuracy": {
+            "correct": 690,
+            "total": 1536
+          },
+          "anchor_accuracy": {
+            "correct": 648,
+            "total": 1536
+          },
+          "opposite_direction_joint": {
+            "correct": 266,
+            "total": 768
+          },
+          "different_anchor_joint": {
+            "correct": 127,
+            "total": 768
+          },
+          "whole_board_accuracy": {
+            "correct": 9,
+            "total": 192
+          },
+          "swapped_accuracy": {
+            "correct": 653,
+            "total": 1536
+          },
+          "swap_joint_fidelity": {
+            "correct": 344,
+            "total": 1536
+          },
+          "mean_target_nll": 1.508286,
+          "by_direction": {
+            "north": {
+              "correct": 170,
+              "total": 384
+            },
+            "east": {
+              "correct": 169,
+              "total": 384
+            },
+            "south": {
+              "correct": 178,
+              "total": 384
+            },
+            "west": {
+              "correct": 173,
+              "total": 384
+            }
+          }
+        },
+        "target_only": {
+          "target_accuracy": {
+            "correct": 414,
+            "total": 1536
+          },
+          "anchor_accuracy": {
+            "correct": 52,
+            "total": 1536
+          },
+          "opposite_direction_joint": {
+            "correct": 157,
+            "total": 768
+          },
+          "different_anchor_joint": {
+            "correct": 63,
+            "total": 768
+          },
+          "whole_board_accuracy": {
+            "correct": 4,
+            "total": 192
+          },
+          "swapped_accuracy": {
+            "correct": 400,
+            "total": 1536
+          },
+          "swap_joint_fidelity": {
+            "correct": 36,
+            "total": 1536
+          },
+          "mean_target_nll": 1.7314,
+          "by_direction": {
+            "north": {
+              "correct": 108,
+              "total": 384
+            },
+            "east": {
+              "correct": 98,
+              "total": 384
+            },
+            "south": {
+              "correct": 110,
+              "total": 384
+            },
+            "west": {
+              "correct": 98,
+              "total": 384
+            }
+          },
+          "oracle_anchor_target_accuracy": {
+            "correct": 0,
+            "total": 1536
+          },
+          "oracle_anchor_target_nll": 11.687903
+        },
+        "anchor_aux": {
+          "target_accuracy": {
+            "correct": 1224,
+            "total": 1536
+          },
+          "anchor_accuracy": {
+            "correct": 1152,
+            "total": 1536
+          },
+          "opposite_direction_joint": {
+            "correct": 578,
+            "total": 768
+          },
+          "different_anchor_joint": {
+            "correct": 502,
+            "total": 768
+          },
+          "whole_board_accuracy": {
+            "correct": 109,
+            "total": 192
+          },
+          "swapped_accuracy": {
+            "correct": 1219,
+            "total": 1536
+          },
+          "swap_joint_fidelity": {
+            "correct": 1216,
+            "total": 1536
+          },
+          "mean_target_nll": 0.709064,
+          "by_direction": {
+            "north": {
+              "correct": 312,
+              "total": 384
+            },
+            "east": {
+              "correct": 302,
+              "total": 384
+            },
+            "south": {
+              "correct": 309,
+              "total": 384
+            },
+            "west": {
+              "correct": 301,
+              "total": 384
+            }
+          },
+          "oracle_anchor_target_accuracy": {
+            "correct": 1536,
+            "total": 1536
+          },
+          "oracle_anchor_target_nll": 0.004652
+        }
+      }
+    }
+  }
+}

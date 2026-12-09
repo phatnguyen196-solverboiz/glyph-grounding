@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glyph Grounding | RGB intervention lab</title>
+<style>
+:root{color-scheme:dark;--bg:#12131c;--card:#1a1c29;--muted:#b7b8cc;--line:#393b52;--paper:#eeebfa;--cyan:#9de4da;--amber:#ffd08c;--accent:#c4b4ff;font-family:system-ui,sans-serif;background:var(--bg);color:var(--paper)}
+*{box-sizing:border-box}body{margin:0}main{width:min(1150px,calc(100% - 48px));margin:auto}header{border-bottom:1px solid var(--line)}header>div{width:min(1150px,calc(100% - 48px));margin:auto;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px}header strong{font-size:15px}header small{font:12px ui-monospace,monospace;color:var(--muted)}.mark{display:inline-grid;place-items:center;margin-right:8px;width:27px;height:27px;border:1px solid var(--line);border-radius:8px;color:var(--accent)}
+.hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:end;gap:40px;margin:48px 0 26px}.hero h1{font-size:clamp(2.65rem,6.3vw,5.1rem);line-height:.98;letter-spacing:-.069em;margin:0;font-weight:650}.hero em{color:var(--accent);font-style:normal}.hero p{line-height:1.5;color:var(--muted);max-width:360px;margin:0;font-size:15px}
+.bar,.stage,.bench{border:1px solid var(--line);border-radius:14px;background:var(--card)}.bar{display:grid;grid-template-columns:1fr 1fr 1.2fr 1.9fr;gap:10px;padding:14px}label{display:grid;gap:5px;font-size:12px;font-weight:700;min-width:0}select{min-width:0;width:100%;background:#131520;border:1px solid var(--line);border-radius:8px;color:var(--paper);padding:9px;font:inherit;font-size:14px}select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stage{margin-top:16px;padding:18px}.stage h2,.bench h2{font-size:18px;margin:0}.details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:13px}.panel{min-width:0;margin:0;background:#141722;border:1px solid var(--line);border-radius:10px;overflow:hidden}.panel canvas{width:100%;max-width:320px;aspect-ratio:1;display:block;margin:12px auto;image-rendering:pixelated;border:1px solid #6a6c81;border-radius:4px}.panel figcaption{border-bottom:1px solid var(--line);padding:10px 12px;font-size:13px;font-weight:660}.legend{display:flex;flex-wrap:wrap;gap:12px;font:12px ui-monospace,monospace;margin-top:14px;color:var(--muted)}.legend i{display:inline-block;vertical-align:middle;width:10px;height:10px;margin-right:4px;border:1px solid}.gold{color:var(--cyan)}.model{color:var(--amber)}.answer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;color:var(--muted);font-size:13px}.answer p{margin:10px 0 0}.answer b{color:var(--paper)}.bench{margin:16px 0 0;padding:17px;overflow:hidden}.bench p{margin:6px 0 12px;color:var(--muted);font-size:13px}.table{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:620px;font-size:13px}th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-size:12px}td{font:13px ui-monospace,monospace}tr[data-selected=true]{color:var(--amber)}footer{margin:15px 0 37px;color:var(--muted);font:12px/1.5 ui-monospace,monospace}
+@media(max-width:700px){header>div,main{width:calc(100% - 28px)}header small{font-size:10px}.hero{grid-template-columns:minmax(0,1fr);gap:13px;margin:30px 0 20px}.hero p{font-size:14px}.bar{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px}.stage,.bench{padding:12px}.details,.answer{gap:8px}.panel canvas{margin:6px auto}.panel figcaption{padding:9px 6px}.answer p{font-size:11px}}
+</style>
+</head>
+<body>
+<header><div><strong><span class="mark" aria-hidden="true">⌘</span>Glyph Grounding</strong><small>RGB + command tokens</small></div></header>
+<main>
+  <section class="hero"><h1>Same command.<br><em>Different tile.</em></h1><p>Move two glyphs and keep the text fixed. Compare where each trained model points before and after the pixel swap.</p></section>
+  <div class="bar">
+    <label>Evaluation split<select id="split"><option value="unseen">Unseen anchor pairings</option><option value="seen">Seen anchor pairings</option></select></label>
+    <label>Panel<select id="panel"></select></label>
+    <label>Model<select id="model"></select></label>
+    <label>Command<select id="command"></select></label>
+  </div>
+  <section class="stage"><h2 id="command-title"></h2><div class="details">
+    <figure class="panel"><figcaption>Original RGB</figcaption><canvas id="original" width="256" height="256" role="img" aria-label="Original RGB panel with prediction and oracle tiles outlined"></canvas></figure>
+    <figure class="panel"><figcaption>Two anchor crops swapped</figcaption><canvas id="swapped" width="256" height="256" role="img" aria-label="Intervened RGB panel with prediction and oracle tiles outlined"></canvas></figure>
+  </div><div class="answer" aria-live="polite"><p id="original-state"></p><p id="swapped-state"></p></div>
+  <div class="legend"><span class="gold"><i></i>Exact target</span><span class="model"><i></i>Model prediction</span></div></section>
+  <section class="bench"><h2>Held-out benchmark</h2><p id="summary"></p><div class="table"><table><thead><tr><th>Model</th><th>Target accuracy</th><th>Anchor accuracy</th><th>Opposite directions</th><th>Swap fidelity</th><th>Oracle anchor</th></tr></thead><tbody id="scores"></tbody></table></div></section>
+  <footer id="provenance"></footer>
+</main>
+<script id="result-data" type="application/json">__GLYPH_RESULTS__</script>
+<script>
+const data = JSON.parse(document.getElementById('result-data').textContent);
+const get = (id) => document.getElementById(id);
+const names = {late:'Late fusion',target_only:'Spatial fusion · target only',anchor_aux:'Spatial fusion · anchor auxiliary'};
+const split = get('split'), panel = get('panel'), model = get('model'), command = get('command');
+const tile = (value) => `R${Math.floor(value/4)+1} C${value%4+1}`;
+const fraction = ({correct,total}) => `${(100*correct/total).toFixed(1)}% (${correct}/${total})`;
+Object.entries(names).forEach(([value,label]) => model.add(new Option(label,value)));
+model.value = 'anchor_aux';
+
+function showPixels(id, rgb, oracle, predicted) {
+  const canvas = get(id), ctx = canvas.getContext('2d'), bitmap = atob(rgb);
+  const small = document.createElement('canvas');
+  small.width = small.height = 32;
+  const smallCtx = small.getContext('2d'), raster = smallCtx.createImageData(32,32);
+  for (let i=0; i<1024; i++) raster.data.set([bitmap.charCodeAt(3*i),bitmap.charCodeAt(3*i+1),bitmap.charCodeAt(3*i+2),255],i*4);
+  smallCtx.putImageData(raster,0,0);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(small,0,0,256,256);
+  ctx.strokeStyle = '#777994';
+  ctx.lineWidth = 1;
+  for (let i=1; i<4; i++) {
+    ctx.beginPath();ctx.moveTo(i*64,0);ctx.lineTo(i*64,256);ctx.moveTo(0,i*64);ctx.lineTo(256,i*64);ctx.stroke();
+  }
+  function outline(cell, padding, color) {
+    ctx.strokeStyle = color;ctx.lineWidth=3;
+    ctx.strokeRect(64*(cell%4)+padding,64*Math.floor(cell/4)+padding,64-2*padding,64-2*padding);
+  }
+  outline(oracle,3,'#9de4da');outline(predicted,8,'#ffd08c');
+}
+
+function prediction(id, board, row) {
+  const cells = row.methods[model.value][id];
+  const max = cells.indexOf(Math.max(...cells));
+  const truth = id === 'original' ? row.target : row.swapped_target;
+  showPixels(id,board[id],truth,max);
+  get(`${id}-state`).textContent = `Predicted ${tile(max)} at ${(100*cells[max]).toFixed(1)}% · exact ${tile(truth)}`;
+}
+
+function draw() {
+  const board = data.examples[split.value][Number(panel.value)];
+  const row = board.queries[Number(command.value)];
+  get('command-title').textContent = row.text;
+  prediction('original',board,row);
+  prediction('swapped',board,row);
+  const report = data.splits[split.value];
+  get('summary').textContent = `${report.board_count} generated panels · eight commands per panel · all joint scores require both predictions to be correct`;
+  const rows = Object.entries(report.methods).map(([key,met]) => {
+    const tr = document.createElement('tr');
+    tr.dataset.selected = String(key === model.value);
+    const oracle = met.oracle_anchor_target_accuracy ? fraction(met.oracle_anchor_target_accuracy) : '—';
+    [names[key],fraction(met.target_accuracy),fraction(met.anchor_accuracy),fraction(met.opposite_direction_joint),fraction(met.swap_joint_fidelity),oracle].forEach(value => {
+      tr.insertCell().textContent = value;
+    });
+    return tr;
+  });
+  get('scores').replaceChildren(...rows);
+}
+
+function loadCommands() {
+  command.replaceChildren();
+  data.examples[split.value][Number(panel.value)].queries.forEach((query,i) => command.add(new Option(query.text,i)));
+  draw();
+}
+
+function loadPanels() {
+  panel.replaceChildren();
+  data.examples[split.value].forEach((entry,i) => panel.add(new Option(`Panel ${entry.id}`,i)));
+  loadCommands();
+}
+
+split.addEventListener('change',loadPanels);
+panel.addEventListener('change',loadCommands);
+model.addEventListener('change',draw);
+command.addEventListener('change',draw);
+get('provenance').textContent = `Seed ${data.run.config.seed} · ${data.run.config.updates_per_arm} optimizer updates per model · PyTorch ${data.run.torch_version} · synthetic panels`;
+loadPanels();
+</script>
+</body>
+</html>
