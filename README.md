@@ -25,6 +25,22 @@ The reference and replica checkpoints contain all three models. The loader uses 
 python -m glyph_grounding predict --checkpoint docs/weights.pt "Select the tile north of the mint diamond."
 ```
 
+## Compare checkpoints on the same panels
+
+```bash
+python -m glyph_grounding evaluate --checkpoint docs/weights.pt --panel-seed 9001 --metrics runs/shared-1247.json
+python -m glyph_grounding evaluate --checkpoint docs/replica-weights.pt --panel-seed 9001 --metrics runs/shared-2077.json
+```
+
+An explicit panel seed fixes the evaluation scenes independently of the checkpoint's training seed. The JSON records a SHA-256 fingerprint over the ordered RGB crops, queried glyph pairs, and anchor positions for each split. The shared-seed runs above produce matching fingerprints for both splits. To inspect a panel from a custom run with `predict`, pass its `--panel-seed` and `--boards` values.
+
+| Model | Checkpoint 1247 unseen target / swap | Checkpoint 2077 unseen target / swap |
+| --- | ---: | ---: |
+| Late fusion | 45.7% / 22.7% | 43.6% / 19.6% |
+| Spatial fusion, anchor auxiliary | 45.6% / 44.7% | 80.3% / 80.1% |
+
+The swap gap between fitted spatial models persists on the same 1,536 unseen-pair queries. Training initialization and training panels still vary together across the two checkpoints.
+
 ## Benchmark construction
 
 - **Images.** Each 32 × 32 RGB panel has a fully occupied 4 × 4 grid of independently jittered 8 × 8 glyphs. Per-tile exposure and pixel noise vary. The model sees row-major RGB crops with known grid alignment. It learns no detector for finding tile boundaries.

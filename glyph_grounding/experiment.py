@@ -1,6 +1,7 @@
 """Matched training arms and intervention-based evaluation."""
 
 import base64
+from hashlib import sha256
 from pathlib import Path
 from time import perf_counter
 
@@ -92,20 +93,27 @@ def predictions(model: GlyphNet, pixels: torch.Tensor, words: torch.Tensor) -> t
 
 
 @torch.inference_mode()
-def evaluate(snapshot: dict, board_count: int) -> dict:
+def evaluate(snapshot: dict, board_count: int, panel_seed: int | None = None) -> dict:
     if snapshot.get("format") != 1:
         raise ValueError("Unsupported Glyph Grounding checkpoint format.")
-    seed = snapshot["config"]["seed"]
+    seed = snapshot["config"]["seed"] if panel_seed is None else panel_seed
     models = {key: GlyphNet(key).eval() for key in VARIANTS}
     for key, model in models.items():
         model.load_state_dict(snapshot["weights"][key])
     results = {"run": {key: value for key, value in snapshot.items() if key != "weights"}, "splits": {}, "examples": {}}
+    if panel_seed is not None:
+        results["panel_seed"] = panel_seed
     for split in ("seen", "unseen"):
         panels = make_panels(split, board_count, seed)
         _, words, anchors, targets = query_rows(panels, torch.arange(board_count * 8))
         swapped_pixels = panels.swapped()
         swapped_targets = anchors.reshape(board_count, 2, 4).flip(dims=[1]).flatten() + torch.tensor(OFFSETS)[words[:, 2]]
         results["splits"][split] = {"board_count": board_count, "methods": {}}
+        if panel_seed is not None:
+            fingerprint = sha256()
+            for array in (panels.pixels, panels.pairs, panels.positions):
+                fingerprint.update(bytes(array.flatten().tolist()))
+            results["splits"][split]["panel_sha256"] = fingerprint.hexdigest()
         example_count = min(4, board_count)
         examples = examples_from(panels, swapped_pixels, anchors, targets, swapped_targets, example_count)
         for key, model in models.items():

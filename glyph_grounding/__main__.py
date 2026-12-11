@@ -47,10 +47,13 @@ def main():
     predict.add_argument("text")
     predict.add_argument("--split", choices=("seen", "unseen"), default="unseen")
     predict.add_argument("--panel", type=positive, default=1)
+    predict.add_argument("--boards", type=positive, default=DEFAULT_EVAL_BOARDS, help="match the evaluation board count")
     predict.add_argument("--swap", action="store_true")
     predict.add_argument("--model", choices=VARIANTS, default="anchor_aux")
     for child in (training, evaluation, predict):
         child.add_argument("--checkpoint", type=Path, default=CHECKPOINT)
+    for child in (evaluation, predict):
+        child.add_argument("--panel-seed", type=int, help="generate panels independently of the training seed")
     args = parser.parse_args()
     torch.set_num_threads(args.threads)
     torch.use_deterministic_algorithms(True)
@@ -65,17 +68,18 @@ def main():
             parser.error("Checkpoint, metrics, and report paths must be distinct.")
     snapshot = torch.load(args.checkpoint, weights_only=True, map_location="cpu")
     if args.command == "evaluate":
-        results = evaluate(snapshot, args.boards)
+        results = evaluate(snapshot, args.boards, args.panel_seed)
         describe(results)
         write_results(results, args.metrics, args.report)
         return
-    if args.panel > DEFAULT_EVAL_BOARDS:
-        parser.error(f"Panel must be between 1 and {DEFAULT_EVAL_BOARDS}.")
+    if args.panel > args.boards:
+        parser.error(f"Panel must be between 1 and {args.boards}.")
     try:
         tokens = encode_command(args.text)
     except ValueError as error:
         parser.error(str(error))
-    panels = make_panels(args.split, DEFAULT_EVAL_BOARDS, snapshot["config"]["seed"])
+    seed = snapshot["config"]["seed"] if args.panel_seed is None else args.panel_seed
+    panels = make_panels(args.split, args.boards, seed)
     pair = int(tokens[0]) * 4 + int(tokens[1])
     anchor_pairs = panels.pairs[args.panel - 1].tolist()
     if pair not in anchor_pairs:
@@ -88,9 +92,12 @@ def main():
         prediction, _ = model(pixels[args.panel - 1:args.panel], tokens[None])
     probability = prediction.exp()[0]
     found = int(probability.argmax())
-    print(json.dumps({"command": args.text, "panel": args.panel, "split": args.split, "swapped": args.swap,
-                      "tile": found + 1, "row": found // 4 + 1, "column": found % 4 + 1,
-                      "tile_probabilities": [round(x, 6) for x in probability.tolist()]}, indent=2))
+    result = {"command": args.text, "panel": args.panel, "split": args.split, "swapped": args.swap,
+              "tile": found + 1, "row": found // 4 + 1, "column": found % 4 + 1,
+              "tile_probabilities": [round(x, 6) for x in probability.tolist()]}
+    if args.panel_seed is not None or args.boards != DEFAULT_EVAL_BOARDS:
+        result.update(panel_seed=seed, board_count=args.boards)
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":

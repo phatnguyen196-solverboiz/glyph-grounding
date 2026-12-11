@@ -91,6 +91,16 @@ class GroundingTests(unittest.TestCase):
             markup = report.read_text(encoding="utf-8")
             self.assertIn("oracle_anchor_target_accuracy", markup)
             self.assertNotIn("__GLYPH_RESULTS__", markup)
+            alternate_seed = {**restored, "config": {**restored["config"], "seed": 12}}
+            original = evaluate(restored, 2, panel_seed=9001)
+            alternate = evaluate(alternate_seed, 2, panel_seed=9001)
+            different = evaluate(restored, 2, panel_seed=9002)
+            self.assertEqual(original["panel_seed"], 9001)
+            for split in ("seen", "unseen"):
+                digest = original["splits"][split]["panel_sha256"]
+                self.assertEqual(digest, alternate["splits"][split]["panel_sha256"])
+                self.assertNotEqual(digest, different["splits"][split]["panel_sha256"])
+            self.assertEqual(original["examples"], alternate["examples"])
 
 
 if __name__ == "__main__":
